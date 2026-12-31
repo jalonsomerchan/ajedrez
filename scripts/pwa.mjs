@@ -1,7 +1,7 @@
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const assets=(await readdir('dist/assets')).map(x=>'assets/'+x);
-const files=['index.html','manifest.webmanifest','icon.svg',...assets];
+const files=['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-180.png',...assets];
 const hash=createHash('sha256');for(const file of files)hash.update(await readFile('dist/'+file));const version=hash.digest('hex').slice(0,12);
 await writeFile('dist/sw.js',`const CACHE='ajedrez-${version}',FILES=${JSON.stringify(files)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES);await c.put('./',await c.match('index.html'));})));
