@@ -6,6 +6,6 @@ const hash=createHash('sha256');for(const file of files)hash.update(await readFi
 await writeFile('dist/sw.js',`const CACHE='ajedrez-${version}',FILES=${JSON.stringify(files)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES);await c.put('./',await c.match('index.html'));})));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ajedrez-')&&k!==CACHE).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const c=await caches.open(CACHE);if(e.request.mode==='navigate'){try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok)return r}catch{}return await c.match('index.html')}const hit=await c.match(e.request);return hit||fetch(e.request)})())});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const c=await caches.open(CACHE);if(e.request.mode==='navigate'){try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok)return r}catch{}return await c.match('index.html')}const hit=await c.match(e.request,{ignoreVary:true});return hit||fetch(e.request)})())});
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});`);
 await writeFile('dist/version.json',JSON.stringify({version}));
